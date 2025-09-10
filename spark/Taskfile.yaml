@@ -1,0 +1,48 @@
+version: "3"
+
+env:
+  NAMESPACE: spark-cluster
+  SPARK_VERSION: 
+
+tasks:
+  01-create-namespace:
+    cmds:
+      - kubectl apply -f Namespace.yaml
+      - kubens ${NAMESPACE}
+    desc: Create namespace for spark
+
+  02-install:
+    cmds:
+      - helm install spark-release oci://registry-1.docker.io/bitnamicharts/spark -f values.yaml
+    desc: Install and run spark on the cluster
+
+  opt-add-helm-repo:
+    cmds:
+      - helm repo add bitnami https://charts.bitnami.com/bitnami
+    desc: Adds bitnami repo for helm
+
+  opt-search-spark:
+    cmds:
+      - helm search repo bitnami/spark --versions
+    desc: Show spark charts
+
+  opt-pull:
+    cmds:
+      - helm pull bitnami/spark --version=10.0.3
+    desc: Pull the bitnami chart for spark
+  
+  opt-untar:
+    cmds:
+      - tar -xzf spark-10.0.3.tgz
+    desc: Unzip the file
+
+  opt-forward-ui-port:
+    cmds:
+      - kubectl port-forward svc/spark-release-master-svc 4040:80
+    desc: Forward spark UI port
+
+  opt-connect-to-spark-shell:
+    # TODO: search for possibility to avoid passing ivy as conf
+    cmds:
+      - kubectl exec -it spark-release-master-0 -- spark-shell --conf spark.jars.ivy=/tmp/.ivy
+    desc: Connect to the spark shell

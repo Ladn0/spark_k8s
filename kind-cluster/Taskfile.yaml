@@ -1,0 +1,15 @@
+version: "3"
+
+tasks:
+  01-generate-config:
+    cmds:
+      - REPLACE_WITH_ABSOLUTE_PATH=${PWD} envsubst < config.yaml.TEMPLATE > kind-config.yaml
+    desc: Generate kind config with local absolute paths for PV mounts
+
+  02-create-kind-cluster:
+    cmds:
+      - kind create cluster --config kind-config.yaml
+    desc: Create a Kubernetes cluster using kind
+
+
+  
